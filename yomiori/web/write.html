@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写论文 · 读织 Yomiori</title>
+<link rel="icon" href="/web/favicon.svg">
+<link rel="stylesheet" href="/web/css/base.css">
+<link rel="stylesheet" href="/web/vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="/web/vendor/codemirror/dialog.css">
+<link rel="stylesheet" href="/web/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/web/css/reader-chat.css">
+<link rel="stylesheet" href="/web/css/chat-sources.css">
+<link rel="stylesheet" href="/web/css/settings.css">
+<link rel="stylesheet" href="/web/css/usage.css">
+<link rel="stylesheet" href="/web/css/theme-yomiori.css">
+<link rel="stylesheet" href="/web/css/write.css">
+<script>try{var p=JSON.parse(localStorage.getItem("yomiori-prefs")||"{}");var d=p.theme==="dark"||(p.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
+</head>
+<body class="write-page">
+<header class="topbar">
+  <a class="brand" href="/" title="回到文献库"><svg class="mark" aria-hidden="true" viewBox="0 0 32 32"><defs><linearGradient id="yomiori-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2631"/><stop offset="1" stop-color="#15131a"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="url(#yomiori-ink)"/><circle cx="22.4" cy="10.4" r="4.6" fill="#d8402f"/><path d="M5.6 15.6h20.8" stroke="#cfa45a" stroke-width="1.7" stroke-linecap="round"/><path d="M11.5 5h9v21.6l-4.5-3.8-4.5 3.8z" fill="#f3ead8"/><path d="M5.6 10.4h20.8M5.6 20.8h20.8" stroke="#cfa45a" stroke-width="1.7" stroke-linecap="round"/></svg><span class="wordmark"><span class="zh">读织</span>Yomiori</span></a>
+  <select id="docPick" class="input" aria-label="论文"></select>
+  <button class="btn icon" id="projectMenu" title="论文文件夹"></button>
+  <span class="grow"></span>
+  <span id="saveState" role="status"></span>
+  <button class="btn line" id="saveBtn" title="保存（Ctrl+S）">保存</button>
+  <button class="btn accent" id="compileBtn" title="保存并编译（Ctrl+Enter）">编译</button>
+  <a class="btn" href="/">文献库</a>
+</header>
+
+<main class="wr" id="wr" hidden>
+  <section class="wr-edit">
+    <nav class="wr-files" id="files" aria-label="文件"></nav>
+    <div class="wr-bar" id="changed" role="alert" hidden></div>
+    <div class="wr-bar quiet" id="locked" hidden></div>
+    <div class="wr-code" id="code"></div>
+  </section>
+  <div class="wr-split" id="split" role="separator" aria-orientation="vertical" aria-label="调整左右宽度" tabindex="0"></div>
+  <section class="wr-side">
+    <nav class="wr-tabs" role="tablist">
+      <button type="button" role="tab" data-pane="pdf" aria-selected="true">PDF</button>
+      <button type="button" role="tab" data-pane="ai" aria-selected="false">问 AI</button>
+      <button type="button" role="tab" data-pane="issues" aria-selected="false">问题<span class="wr-count" id="issueCount" hidden></span></button>
+      <button type="button" role="tab" data-pane="refs" aria-selected="false">参考文献<span class="wr-count" id="refCount" hidden></span></button>
+      <button type="button" role="tab" data-pane="history" aria-selected="false">旧版</button>
+    </nav>
+    <div class="wr-pane" id="pane-pdf">
+      <div class="wr-pdfbar"><span id="pdfNote"></span><span class="grow"></span>
+        <button class="btn sm" id="snipBtn" aria-pressed="false" title="在 PDF 上框一块，交给 AI 改对应的原文" hidden>框选问 AI</button>
+        <button class="btn sm icon" id="zoomOut" aria-label="缩小">−</button><button class="btn sm icon" id="zoomIn" aria-label="放大">+</button>
+        <a class="btn sm" id="pdfLink" target="_blank" hidden>单独打开</a></div>
+      <div class="wr-pages" id="pages"></div>
+    </div>
+    <div class="wr-pane" id="pane-ai" hidden><div id="chatpanel"></div></div>
+    <div class="wr-pane" id="pane-issues" hidden></div>
+    <div class="wr-pane" id="pane-refs" hidden></div>
+    <div class="wr-pane" id="pane-history" hidden></div>
+  </section>
+</main>
+<section class="wr-empty" id="empty" hidden></section>
+<div id="toast" role="status"></div>
+
+<script src="/web/vendor/katex/katex.min.js"></script>
+<script src="/web/vendor/markdown-it.js"></script>
+<script src="/web/js/common/i18n.js"></script>
+<script src="/web/js/common/util.js"></script>
+<script src="/web/js/common/confirm.js"></script>
+<script src="/web/js/common/presence.js"></script>
+<script src="/web/js/common/usage.js"></script>
+<script src="/web/js/common/markup.js"></script>
+<script src="/web/js/reader/chat-effort.js"></script>
+<script src="/web/js/reader/chat-images.js"></script>
+<script src="/web/vendor/codemirror/codemirror.js"></script>
+<script src="/web/js/write/source.js"></script>
+<script src="/web/js/write/refs.js"></script>
+<script src="/web/js/write/preview.js"></script>
+<script src="/web/js/write/versions.js"></script>
+<script src="/web/js/write/projects.js"></script>
+<script src="/web/js/write/edits.js"></script>
+<script src="/web/js/write/ai.js"></script>
+<script src="/web/js/write/snip.js"></script>
+<script src="/web/js/write/app.js"></script>
+</body>
+</html>
