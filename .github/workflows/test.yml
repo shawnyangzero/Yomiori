@@ -69,6 +69,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: 安装（非 editable，顺便检查网页文件打进了包）
+        env:
+          # cryptography 49 起不再提供 Intel Mac 的 wheel，避免每个 CI 作业都编译 Rust。
+          PIP_ONLY_BINARY: ${{ matrix.os == 'macos-26-intel' && 'cryptography' || '' }}
         run: python -m pip install .
       - name: 单元测试
         run: python -m unittest discover tests -v
@@ -101,13 +104,31 @@ jobs:
           python-version: "3.12"
       - name: ./start.sh
         run: |
+          if [ "${{ matrix.os }}" = macos-26-intel ]; then
+            # start.sh 有 uv 和 pip 两条安装路径。
+            export PIP_ONLY_BINARY=cryptography
+            export UV_CONFIG_FILE="$RUNNER_TEMP/uv.toml"
+            echo 'no-build-package = ["cryptography"]' > "$UV_CONFIG_FILE"
+          fi
           export YOMIORI_LIBRARY="$RUNNER_TEMP/lib"
           export YOMIORI_HOME="$RUNNER_TEMP/yomiori-home"
           mkdir -p "$YOMIORI_HOME"
-          (./start.sh > start.log 2>&1 &)
-          for _ in $(seq 1 120); do curl -sf http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
-          cat start.log
-          curl -sf http://127.0.0.1:8765/ | grep -q "Yomiori"
+          ./start.sh > start.log 2>&1 &
+          pid=$!
+          trap 'cat start.log; kill "$pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 120); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "::error::start.sh exited before serving the library"
+              exit 1
+            fi
+            if curl -sf --max-time 3 http://127.0.0.1:8765/ -o "$RUNNER_TEMP/library.html"; then
+              grep -q "Yomiori" "$RUNNER_TEMP/library.html" || { echo "::error::Unexpected library page"; exit 1; }
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Timed out waiting for start.sh to serve the library"
+          exit 1
 
   harness:
     name: Yomiori acceptance
