@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      macos_arm64:
+        description: 在 Apple Silicon 上运行 macOS 测试
+        type: boolean
+        default: false
 
 jobs:
   reader:
@@ -43,7 +49,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # ARM64 托管机紧张时，排队的任务会被取消。常规检查使用 Intel，手动可选 ARM64。
+        os:
+          - ubuntu-latest
+          - &macos ${{ inputs.macos_arm64 && 'macos-latest' || 'macos-26-intel' }}
+          - windows-latest
         python: ["3.10", "3.12"]
     runs-on: ${{ matrix.os }}
     defaults:
@@ -71,7 +81,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           python -m yomiori serve --port 8799 > serve.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8799/ -o page.html && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:8799/ -o page.html && break; sleep 1; done
           cat serve.log
           grep -q "Yomiori" page.html
           curl -sf http://127.0.0.1:8799/web/js/common/confirm.js -o /dev/null
@@ -82,7 +92,7 @@ jobs:
     # macOS / Linux 的一键启动脚本
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, *macos]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -95,7 +105,7 @@ jobs:
           export YOMIORI_HOME="$RUNNER_TEMP/yomiori-home"
           mkdir -p "$YOMIORI_HOME"
           (./start.sh > start.log 2>&1 &)
-          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          for _ in $(seq 1 120); do curl -sf http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
           cat start.log
           curl -sf http://127.0.0.1:8765/ | grep -q "Yomiori"
 
