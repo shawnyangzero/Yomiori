@@ -24,7 +24,7 @@
           (mains.length ? '<table class="wr-mains"><thead><tr><th>' + t("能单独编译的 .tex（新的在前）") + "</th><th>" + t("怎么用") + "</th><th>" + t("显示的名字") + "</th><th>" + t("编译时当作在") + "</th></tr></thead><tbody>" + mains.map((f) => {
             const d = doc(f.path), use = d ? "doc" : locked(f.path) ? "locked" : "", dir = f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : ".";
             return '<tr data-path="' + esc(f.path) + '"><td><code>' + esc(f.path) + '</code><span class="hint">' + esc(new Date(f.mtime * 1000).toLocaleString(document.documentElement.lang)) + '</span></td><td><select class="input">' +
-              [["", t("不用")], ["doc", t("底稿，能改")], ["locked", t("脚本生成的，只看")]].map(([v, n]) => '<option value="' + v + '"' + (v === use ? " selected" : "") + ">" + n + "</option>").join("") +
+              [["", t("不用")], ["doc", t("底稿，能改")], ["locked", t("脚本生成的")]].map(([v, n]) => '<option value="' + v + '"' + (v === use ? " selected" : "") + ">" + n + "</option>").join("") +
               '</select></td><td><input class="input" data-name value="' + esc(d ? d.name : "") + '"></td><td><input class="input" data-dir spellcheck="false" value="' + esc(d ? d.build_dir : dir) + '"></td></tr>';
           }).join("") + "</tbody></table>" : '<p class="hint">' + t("这个文件夹里没有能单独编译的 .tex（要有 \\documentclass）") + "</p>");
         $("[data-ok]").disabled = !mains.length;
@@ -33,7 +33,7 @@
     async function save() {
       const rows = [...box.querySelectorAll("tr[data-path]")], use = (v) => rows.filter((r) => r.querySelector("select").value === v);
       const docs = use("doc").map((r) => ({ path: r.dataset.path, name: r.querySelector("[data-name]").value.trim(), build_dir: r.querySelector("[data-dir]").value.trim() }));
-      const locked = Object.fromEntries(use("locked").map((r) => [r.dataset.path, (old && old.locked && old.locked[r.dataset.path]) || t("这个文件由脚本生成，在这里只能看")]));
+      const locked = Object.fromEntries(use("locked").map((r) => [r.dataset.path, (old && old.locked && old.locked[r.dataset.path]) || t("这个文件由脚本生成")]));
       try {
         const p = await PR.api("/api/writing/project", { method: "POST", body: { id: old ? old.id : "", source: source.value, root: root.value.trim(), name: $('[name="name"]').value, docs, locked } });
         close(); await W.start(p.id);

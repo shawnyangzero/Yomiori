@@ -29,10 +29,11 @@
     if (name === "ai") W.ai.show();
   };
 
-  W.fileList = () => files.includes(W.path) ? files : [W.path, ...files];
+  /* 这篇用到的文件，再加上脚本生成的那些 */
+  W.fileList = () => [...new Set([...(files.includes(W.path) ? [] : [W.path]), ...files, ...Object.keys((W.project && W.project.locked) || {})])];
   W.drawFiles = function (list) {
     if (list) files = list;
-    const names = files.includes(W.path) ? files : [W.path, ...files];
+    const names = W.fileList();
     $("#files").innerHTML = names.map((p) => '<button data-path="' + esc(p) + '" title="' + esc(p) + '"' + (p === W.path ? ' aria-current="true"' : "") + ">" + esc(p.split("/").pop()) + "</button>").join("");
   };
 
@@ -56,7 +57,7 @@
     W.cm.swapDoc(doc);
     W.cm.setOption("readOnly", got.readonly);
     clean = W.cm.changeGeneration(true);
-    $("#locked").hidden = !got.readonly; $("#locked").textContent = got.note;
+    $("#locked").hidden = !got.note; $("#locked").textContent = got.note;
     PR.ls.set(LAST, { project: project.id, doc: W.doc.path, path });
     W.drawFiles(); status(); W.preview.issues(); W.preview.stale();
     if (!$("#pane-history").hidden) W.loadHistory();
@@ -137,8 +138,7 @@
     W.loadRefs();
   }
   function pickDoc() {
-    const locked = (p) => Object.keys(p.locked || {}).map((path) => '<option value="' + esc(JSON.stringify([p.id, p.docs[0].path, path])) + '">' + esc(path) + t("（只能看）") + "</option>").join("");
-    $("#docPick").innerHTML = W.projects.map((p) => '<optgroup label="' + esc(p.name) + '">' + p.docs.map((d) => '<option value="' + esc(JSON.stringify([p.id, d.path, ""])) + '"' + (W.project === p && W.doc === d ? " selected" : "") + ">" + esc(d.name) + "</option>").join("") + locked(p) + "</optgroup>").join("");
+    $("#docPick").innerHTML = W.projects.map((p) => '<optgroup label="' + esc(p.name) + '">' + p.docs.map((d) => '<option value="' + esc(JSON.stringify([p.id, d.path, ""])) + '"' + (W.project === p && W.doc === d ? " selected" : "") + ">" + esc(d.name) + "</option>").join("") + "</optgroup>").join("");
   }
   $("#docPick").onchange = (e) => { const [id, doc, path] = JSON.parse(e.target.value), p = W.projects.find((x) => x.id === id); openDoc(p, p.docs.find((d) => d.path === doc), path); };
 

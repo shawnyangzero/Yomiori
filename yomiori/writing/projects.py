@@ -22,6 +22,12 @@ from .relay import Relay
 KEEP = 400  # 每个文件留多少份旧版
 
 
+def _generated_note(origin: str) -> str:
+    """脚本生成的文件照样能改，只提醒一句。以前登记的说明末尾带着“在这里只能看”，去掉。"""
+    origin = re.sub(r"(，在这里只能看|，在這裡只能看| and is read-only here)$", "", origin.strip()) or tr("这个文件由脚本生成")
+    return tr("{origin}。可以改，但重新跑脚本会盖掉你的改动；在这里保存过的都留在“旧版”里。", origin=origin)
+
+
 class Writing:
     def __init__(self, app, home: Path):
         self.app = app
@@ -175,13 +181,14 @@ class Writing:
         if not path.lower().endswith((".tex", ".bib")):
             raise ValueError(tr("这里只能打开 .tex 和 .bib"))
         got = self._read(project, path)
-        note = project.get("locked", {}).get(path)
+        origin, readonly = project.get("locked", {}).get(path), False
+        note = "" if origin is None else _generated_note(origin)
         try:
             text = textmerge.decode(got["bytes"])
         except UnicodeDecodeError:
-            text, note = got["bytes"].decode("utf-8", errors="replace"), tr("文件不是 UTF-8 编码，只能看")
+            text, note, readonly = got["bytes"].decode("utf-8", errors="replace"), tr("文件不是 UTF-8 编码，只能看"), True
         self._keep(pid, path, got["bytes"], "disk")
-        return {"path": path, "text": text, "sha": got["sha"], "mtime": got["mtime"], "readonly": note is not None, "note": note or ""}
+        return {"path": path, "text": text, "sha": got["sha"], "mtime": got["mtime"], "readonly": readonly, "note": note}
 
     def stat(self, pid: str, paths: list[str]) -> dict:
         project = self.project(pid)
@@ -202,8 +209,6 @@ class Writing:
         """base 是编辑器打开（或上次保存）时那一份的 sha256。文件已经不是那一份就不写，返回两边的差别。"""
         project = self.project(pid)
         path = self._rel(path)
-        if path in project.get("locked", {}):
-            raise ValueError(tr("这个文件由脚本生成，在这里只能看"))
         current = self._read(project, path)
         data = textmerge.encode(text, current["bytes"])
         if digest(data) == current["sha"]:  # 已经是这个内容（包括上次写成了、回话却断了）

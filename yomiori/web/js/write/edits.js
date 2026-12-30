@@ -73,7 +73,7 @@
 
   W.editHtml = function (edit, i) {
     const s = W.readonly && fileOf(edit) === W.path ? { state: "locked", path: W.path } : look(edit), b = (act, label, cls) => '<button class="btn sm ' + (cls || "line") + '" data-e="' + act + '" data-i="' + i + '">' + label + "</button>";
-    const note = { done: t("已放进编辑器，按 Ctrl+Z 可以退回"), many: t("这句在稿子里有 {n} 处一样的：在左边选中要改的那一处", { n: (s.at || []).length }), lost: t("稿子里找不到这段原文，可能已经改过：在左边选中要换掉的地方"), picked: t("稿子里找不到这段原文，可以换掉你在左边选中的那段"), nofile: t("这篇论文里没有文件 {name}", { name: esc(edit.path) }), locked: t("这个文件由脚本生成，在这里只能看") }[s.state] || "";
+    const note = { done: t("已放进编辑器，按 Ctrl+Z 可以退回"), many: t("这句在稿子里有 {n} 处一样的：在左边选中要改的那一处", { n: (s.at || []).length }), lost: t("稿子里找不到这段原文，可能已经改过：在左边选中要换掉的地方"), picked: t("稿子里找不到这段原文，可以换掉你在左边选中的那段"), nofile: t("这篇论文里没有文件 {name}", { name: esc(edit.path) }), locked: t("文件不是 UTF-8 编码，只能看") }[s.state] || "";
     const acts = { ready: b("apply", t("改进稿子"), "accent") + b("show", t("看位置")), done: b("show", t("看位置")), many: b("show", t("看位置")), other: b("open", t("打开 {name} 再改", { name: esc((s.path || "").split("/").pop()) }), "accent"), picked: b("replace", t("换掉选中的这段"), "accent") }[s.state] || "";
     return '<div class="wr-edit-card ' + s.state + '" data-edit="' + i + '"><div class="wr-edit-text">' + W.wordDiff(edit.old, edit.now) + '</div><div class="wr-edit-acts">' + acts + b("copy", t("复制新文"), " ") + (note ? '<span class="hint">' + note + "</span>" : "") + "</div></div>";
   };

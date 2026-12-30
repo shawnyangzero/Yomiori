@@ -100,11 +100,18 @@ class SaveTest(WritingCase):
         self.assertTrue(got["conflict"])
         self.assertEqual(self.work.read_bytes(), b"someone else\n")
 
-    def test_generated_files_and_outside_paths_are_refused(self):
+    def test_generated_files_can_be_edited_with_a_warning(self):
+        project = self.w.project(self.pid)
+        self.w.save_project({**project, "locked": {"paper/main.tex": "由 make.py 生成，在这里只能看"}})
         opened = self.w.open(self.pid, "paper/main.tex")
-        self.assertTrue(opened["readonly"])
-        with self.assertRaises(ValueError):
-            self.w.save(self.pid, "paper/main.tex", "x", opened["sha"])
+        self.assertFalse(opened["readonly"])
+        self.assertTrue(opened["note"].startswith("由 make.py 生成。可以改"))
+        self.w.save(self.pid, "paper/main.tex", "x\n", opened["sha"])
+        self.assertEqual((self.paper / "paper/main.tex").read_text(), "x\n")
+        self.assertEqual([v["kind"] for v in self.w.history(self.pid, "paper/main.tex")["versions"]], ["saved", "disk"])
+        self.assertEqual(self.w.open(self.pid, "draft/work.tex")["note"], "")
+
+    def test_outside_paths_are_refused(self):
         for path in ("../secret.tex", "/etc/x.tex", "C:/x.tex", "paper/fig1.pdf"):
             with self.assertRaises(ValueError):
                 self.w.open(self.pid, path)
