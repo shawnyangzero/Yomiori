@@ -53,4 +53,14 @@
 .match-papers input { flex: none; }
 #categoryMatch [data-error] { margin: 10px 0 0; color: var(--danger); }
 @media (max-width:640px) { .list-head { flex-wrap: wrap; } }
-@media (max-width:760px) { .topbar { flex-wrap: wrap; height: auto; } .topbar .search { min-width: 90px; } }
+.engine-chip { min-width: 30px; }
+@media (max-width:1000px) { .topbar .wordmark { display: none; } }
+/* 窄窗口顶栏分两行：图标按钮留在第一行最右，搜索和大按钮在第二行 */
+@media (max-width:900px) {
+  :root { --bar-h: 92px; }
+  .topbar { flex-wrap: wrap; align-content: center; gap: 0 8px; }
+  .topbar::after { content: ""; order: 1; flex: 0 0 100%; height: 6px; }
+  .topbar :is(.search, #writeBtn, #discoverBtn, #importBtn) { order: 2; }
+  .topbar .search { flex: 1; min-width: 60px; margin-left: 0; }
+  .topbar .engine-chip { display: none; }
+}

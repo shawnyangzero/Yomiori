@@ -1,4 +1,4 @@
-/* 顶栏的深色 / 浅色切换按钮（文献库页、阅读页都有）。点一下在浅色和深色之间切；
+/* 顶栏的深色 / 浅色切换按钮（每个页面都有）。点一下在浅色和深色之间切；
    “跟随系统”在设置 → 界面主题里选。 */
 window.PR = window.PR || {};
 (function (PR) {
@@ -27,9 +27,9 @@ window.PR = window.PR || {};
     PR.$$(".theme-btn").forEach(paint);
   };
 
-  /* 放在顶栏的语言 / 阅读设置按钮前面 */
+  /* 放在顶栏的语言 / 阅读设置 / 设置按钮前面 */
   document.addEventListener("DOMContentLoaded", () => {
-    const before = document.querySelector("#langBtn, #bar [data-act='settings']");
+    const before = document.querySelector("#langBtn, #bar [data-act='settings'], #settingsBtn");
     if (!before) return;
     const btn = document.createElement("button");
     btn.className = "btn icon theme-btn";

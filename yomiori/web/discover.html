@@ -7,6 +7,7 @@
 <link rel="icon" href="/web/favicon.svg">
 <link rel="stylesheet" href="/web/css/base.css">
 <link rel="stylesheet" href="/web/css/library.css">
+<link rel="stylesheet" href="/web/css/settings.css">
 <link rel="stylesheet" href="/web/css/theme-yomiori.css">
 <link rel="stylesheet" href="/web/css/discover.css">
 <script>try{var p=JSON.parse(localStorage.getItem("yomiori-prefs")||"{}");var d=p.theme==="dark"||(p.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
@@ -21,6 +22,7 @@
   <span class="grow"></span>
   <button class="btn line" id="browserBtn" title="打开取文浏览器：在里面打开的 PDF 会自动放进文献库">取文浏览器</button>
   <a class="btn" id="libraryLink" href="/">文献库</a>
+  <button class="btn icon" id="settingsBtn" title="设置"></button>
 </header>
 
 <main class="dv-main">
@@ -78,11 +80,27 @@
 
 <datalist id="categoryList"></datalist>
 <div class="dv-capture" id="capture" hidden></div>
+<div class="dialog-backdrop" id="settingsDlg"><div class="dialog wide" role="dialog" aria-label="设置"></div></div>
+<div class="dialog-backdrop" id="textDlg"><div class="dialog wide" role="dialog"></div></div>
 <div id="toast" role="status"></div>
 
 <script src="/web/js/common/i18n.js"></script>
 <script src="/web/js/common/util.js"></script>
 <script src="/web/js/common/presence.js"></script>
+<script src="/web/js/common/confirm.js"></script>
+<script src="/web/js/common/translation-task.js"></script>
+<script src="/web/js/common/features.js"></script>
+<script src="/web/js/common/reader-typography.js"></script>
+<script src="/web/js/common/font-picker.js"></script>
+<script src="/web/js/common/theme.js"></script>
 <script src="/web/js/discover/discover.js"></script>
+<script src="/web/js/common/settings-models.js"></script>
+<script src="/web/js/common/settings-api.js"></script>
+<script src="/web/js/common/settings-custom-apis.js"></script>
+<script src="/web/js/common/settings.js"></script>
+<script src="/web/js/common/settings-tabs.js"></script>
+<script src="/web/js/common/settings-chat.js"></script>
+<script src="/web/js/common/settings-translation.js"></script>
+<script src="/web/js/common/page-settings.js"></script>
 </body>
 </html>

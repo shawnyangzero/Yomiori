@@ -217,6 +217,16 @@
     if (shown() && document.activeElement !== $("#chatInput")) { cards(); const add = $('[data-c="add"]'); if (!!add !== !!(r && !st.refs.some((x) => x.quote === r.quote)) && !st.menuOpen && !st.scopeOpen) render(true); }
   }, 180);
 
+  /* 在设置里加了模型、换了默认模型：不用刷新就能选到 */
+  PR.on("settings-saved", async () => {
+    if (!st.loaded) return;
+    const d = await PR.api("/api/writing/threads?" + new URLSearchParams({ project: st.loaded })).catch(() => null);
+    if (!d) return;
+    st.models = d.models || []; st.def = d.default; st.limits = d.limits || null;
+    if (!usable(st.model)) st.model = st.def;
+    if (shown()) render(true);
+  });
+
   W.ai = {
     selection,
     async show() { render(); try { await load(); } catch (e) { PR.toast(esc(e.message)); } render(); },

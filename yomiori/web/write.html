@@ -27,6 +27,7 @@
   <button class="btn line" id="saveBtn" title="保存（Ctrl+S）">保存</button>
   <button class="btn accent" id="compileBtn" title="保存并编译（Ctrl+Enter）">编译</button>
   <a class="btn" href="/">文献库</a>
+  <button class="btn icon" id="settingsBtn" title="设置"></button>
 </header>
 
 <main class="wr" id="wr" hidden>
@@ -59,6 +60,8 @@
   </section>
 </main>
 <section class="wr-empty" id="empty" hidden></section>
+<div class="dialog-backdrop" id="settingsDlg"><div class="dialog wide" role="dialog" aria-label="设置"></div></div>
+<div class="dialog-backdrop" id="textDlg"><div class="dialog wide" role="dialog"></div></div>
 <div id="toast" role="status"></div>
 
 <script src="/web/vendor/katex/katex.min.js"></script>
@@ -67,7 +70,12 @@
 <script src="/web/js/common/util.js"></script>
 <script src="/web/js/common/confirm.js"></script>
 <script src="/web/js/common/presence.js"></script>
+<script src="/web/js/common/translation-task.js"></script>
+<script src="/web/js/common/features.js"></script>
+<script src="/web/js/common/reader-typography.js"></script>
+<script src="/web/js/common/font-picker.js"></script>
 <script src="/web/js/common/usage.js"></script>
+<script src="/web/js/common/theme.js"></script>
 <script src="/web/js/common/markup.js"></script>
 <script src="/web/js/reader/chat-effort.js"></script>
 <script src="/web/js/reader/chat-images.js"></script>
@@ -81,5 +89,13 @@
 <script src="/web/js/write/ai.js"></script>
 <script src="/web/js/write/snip.js"></script>
 <script src="/web/js/write/app.js"></script>
+<script src="/web/js/common/settings-models.js"></script>
+<script src="/web/js/common/settings-api.js"></script>
+<script src="/web/js/common/settings-custom-apis.js"></script>
+<script src="/web/js/common/settings.js"></script>
+<script src="/web/js/common/settings-tabs.js"></script>
+<script src="/web/js/common/settings-chat.js"></script>
+<script src="/web/js/common/settings-translation.js"></script>
+<script src="/web/js/common/page-settings.js"></script>
 </body>
 </html>

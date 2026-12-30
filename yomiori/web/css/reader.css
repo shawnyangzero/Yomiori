@@ -286,10 +286,18 @@ textarea.editor { display: block; width: 100%; resize: none; overflow: hidden; b
   #bar .btn { padding: 0 8px; }
   #bar .bar-titles { min-width: 0; flex: 1; overflow: hidden; }
   #bar > .seg { display: none; }  /* 译文/对照 移到 Aa 里 */
+  #bar .citation-return { min-width: 0; overflow: hidden; }
   .pgmark { left: auto; right: 0; top: -1.2em; }
   .blk::before { left: -10px; }
   .edited-dot { left: -12px; }
   .paper-head h1 { font-size: 1.5em; }
+}
+@media (max-width: 480px) {
+  #bar { gap: 3px; padding: 0 6px; }
+  #bar .brand-back { padding: 0 4px; }
+  #bar .brand-back .mark { display: none; }
+  #bar .save-state { padding: 0 4px; }
+  #bar .tool-seg button { padding: 0 6px; }
 }
 @media print {
   .topbar, #drawer, .side-panel, #margin, .note-pin, #progress, .pgmark { display: none !important; }

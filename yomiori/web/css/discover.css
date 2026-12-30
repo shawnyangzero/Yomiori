@@ -89,6 +89,7 @@
   .dv-cols { grid-template-columns: 1fr; }
   .discover-page .topbar { flex-wrap: nowrap; height: 56px; gap: 6px; padding: 0 12px; }
   .discover-page .topbar .wordmark, .discover-page #libraryLink { display: none; }
+  #browserBtn { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .dv-tabs { margin-left: 2px; gap: 2px; }
   .dv-tabs button { padding: 0 10px; }
   .dv-main { padding: calc(56px + 16px) 16px 80px; }

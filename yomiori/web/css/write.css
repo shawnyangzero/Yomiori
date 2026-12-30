@@ -128,6 +128,12 @@
   .write-page .wordmark, #saveState { display: none; }
   .wr-two { grid-template-columns: 1fr; }
 }
+@media (max-width: 560px) {
+  .write-page .topbar { gap: 4px; padding: 0 8px; }
+  .write-page .topbar a.btn[href="/"] { display: none; }
+  .write-page .topbar .btn.line, .write-page .topbar .btn.accent { padding: 0 8px; }
+  #docPick { min-width: 0; margin-left: 2px; }
+}
 
 /* 问 AI：用阅读页面板的样式，放进右边一栏 */
 #pane-ai { padding: 0; overflow: hidden; }
