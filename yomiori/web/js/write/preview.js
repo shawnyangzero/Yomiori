@@ -61,20 +61,42 @@
   $("#zoomOut").onclick = () => setZoom(-.1);
   $("#zoomIn").onclick = () => setZoom(.1);
 
-  W.compile = async function () {
-    if (W.compiling || !W.doc) return;
+  /* quiet：自动编译，不换右边的页、不跳光标、不弹提示；没编译成在“问题”上看得到 */
+  let again = false, tried = "";
+  W.compile = async function (quiet) {
+    if (!W.doc) return;
+    if (W.compiling) { if (quiet) again = true; else await W.save(); return; }
     const btn = $("#compileBtn"), project = W.project.id, path = W.doc.path;
     W.compiling = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + t("正在编译…");
     try {
-      if (W.dirty() && !await W.save()) return;
+      if (!quiet && W.dirty() && !await W.save()) return;
+      again = false;
       const state = await PR.api("/api/writing/compile", { method: "POST", body: { project, path } });
       if (project !== W.project.id || path !== W.doc.path) return;
       W.preview.show(state);
+      if (quiet) return void W.loadRefs();
       W.showPane(state.ok ? "pdf" : "issues");
       if (state.ok) PR.toast(t("编译好了，用了 {n} 秒", { n: state.seconds }));
       else { const first = state.issues.find((i) => i.level === "error" && i.path && i.line); if (first) await W.openFile(first.path, first.line); }
       W.loadRefs();
-    } catch (e) { PR.toast(esc(e.message), null, 8000); }
-    finally { W.compiling = false; btn.disabled = false; btn.textContent = t("编译"); }
+    } catch (e) { if (!quiet) PR.toast(esc(e.message), null, 8000); }
+    finally {
+      W.compiling = false; btn.disabled = false; btn.textContent = t("编译");
+      if (again) { again = false; W.compile(true); }
+    }
+  };
+
+  /* PDF 用到的文件有一个和编译时不一样，就在后台重新编译；同一份内容只自动试一次 */
+  W.autoCompile = async function () {
+    if (!W.compiler || !W.doc || W.compiling) return;
+    const project = W.project.id, path = W.doc.path, sources = build.sources || {};
+    const names = [...new Set([path, ...Object.keys(sources)])], q = new URLSearchParams({ project });
+    names.forEach((name) => q.append("path", name));
+    const now = await PR.api("/api/writing/stat?" + q).then((r) => r.files, () => null);
+    if (!now || !now[path] || W.compiling || !W.doc || project !== W.project.id || path !== W.doc.path) return;
+    const sha = (name) => now[name] ? now[name].sha : "", seen = JSON.stringify([project, path, names.map(sha)]);
+    if (seen === tried || names.every((name) => sources[name] === sha(name))) return;
+    tried = seen;
+    return W.compile(true);
   };
 })(window.PR);

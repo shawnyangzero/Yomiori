@@ -85,7 +85,7 @@
           if (path !== W.path || project !== W.project.id) return true;
           if (!r.conflict) {
             W.sha = r.sha; clean = generation; outside = "";
-            keepDraft.flush(); W.preview.stale();
+            keepDraft.flush(); W.preview.stale(); W.compiler && W.compile(true);
             if (!$("#pane-history").hidden) W.loadHistory();
             return true;
           }
@@ -108,7 +108,7 @@
       if (!W.doc || opened === opening) return;
       const { project, doc } = W, turn = opening;
       try { await api("stat", { project: project.id, path: doc.path }); } catch (e) { return; }
-      if (turn === opening && doc === W.doc && !W.path && await W.openFile(doc.path)) { await W.preview.load(); W.loadRefs(); }
+      if (turn === opening && doc === W.doc && !W.path && await W.openFile(doc.path)) { await W.preview.load(); W.loadRefs(); W.autoCompile(); }
       return;
     }
     if (W.refsMissing()) W.loadRefs();
@@ -135,7 +135,7 @@
     pickDoc(); W.clearRefs();
     if (!await W.openFile(path || doc.path) && path) await W.openFile(doc.path);
     await W.preview.load();
-    W.loadRefs();
+    W.loadRefs(); W.autoCompile();
   }
   function pickDoc() {
     $("#docPick").innerHTML = W.projects.map((p) => '<optgroup label="' + esc(p.name) + '">' + p.docs.map((d) => '<option value="' + esc(JSON.stringify([p.id, d.path, ""])) + '"' + (W.project === p && W.doc === d ? " selected" : "") + ">" + esc(d.name) + "</option>").join("") + "</optgroup>").join("");
@@ -162,12 +162,12 @@
   $("#files").addEventListener("click", (e) => { const b = e.target.closest("[data-path]"); if (b) W.openFile(b.dataset.path); });
   PR.$$(".wr-tabs [data-pane]").forEach((b) => { b.onclick = () => W.showPane(b.dataset.pane); });
   $("#saveBtn").onclick = () => W.save();
-  $("#compileBtn").onclick = () => W.compile();
+  $("#compileBtn").onclick = () => W.compile(false);
   $("#changed").addEventListener("click", (e) => { if (e.target.closest("button")) W.save(); });
   document.addEventListener("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector("dialog[open]")) return;
     if (e.key.toLowerCase() === "s") { e.preventDefault(); W.save(); }
-    else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); W.compile(); }
+    else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); W.compile(false); }
   }, true);
 
   /* 左右宽度 */
@@ -189,5 +189,6 @@
   if (window.parent === window) window.addEventListener("beforeunload", (e) => { if (W.dirty()) e.preventDefault(); });
   document.addEventListener("visibilitychange", watch);
   setInterval(watch, 4000);
+  setInterval(() => { if (!document.hidden && W.path) W.autoCompile(); }, 15000);  // 表格、图被脚本重新生成了，PDF 也跟着更新
   W.start().catch((e) => PR.toast(esc(e.message), null, 10000));
 })(window.PR);
