@@ -12,6 +12,26 @@
     const content = target.firstElementChild;
     if (content) content.style.transform = "scale(" + target.clientWidth / states.get(target).page.w + ")";
   }));
+  /* 文字层一个字符一个块，浏览器给每块各涂一层选区色：重叠处变深，词间留白。改为按行合成整条来画 */
+  function paintSelection() {
+    const selection = getSelection();
+    const range = selection && !selection.isCollapsed && selection.rangeCount ? selection.getRangeAt(0) : null;
+    for (const root of roots) {
+      const rects = range && root.firstChild && range.intersectsNode(root) && PR.pdfSelectionRects ? PR.pdfSelectionRects(range, root) : [];
+      let layer = root.querySelector(".pdf-selection");
+      if (!rects.length) { layer?.remove(); continue; }
+      if (!layer) { layer = document.createElement("div"); layer.className = "pdf-selection"; layer.setAttribute("aria-hidden", "true"); root.append(layer); }
+      layer.replaceChildren(...rects.map(([left, top, width, height]) => {
+        const line = document.createElement("i");
+        line.style.cssText = "left:" + left * 100 + "%;top:" + top * 100 + "%;width:" + width * 100 + "%;height:" + height * 100 + "%";
+        return line;
+      }));
+    }
+  }
+  let painting = 0;
+  document.addEventListener("selectionchange", () => {
+    if (!painting) painting = requestAnimationFrame(() => { painting = 0; paintSelection(); });
+  });
   async function show(root) {
     const state = states.get(root), page = state.page;
     if (root.firstChild || state.loading) return;
@@ -51,6 +71,7 @@
         fragment.append(span);
       }
       content.append(fragment); root.replaceChildren(content);
+      paintSelection();
       root.style.pointerEvents = chars.length ? "auto" : "none";
       if (!chars.length) root.parentElement.title = PR.t("这一页没有可选文字，可能是扫描页");
     } catch (error) {

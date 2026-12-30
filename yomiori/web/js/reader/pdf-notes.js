@@ -10,18 +10,25 @@
   const pdfNotes = () => PR.myNotes().filter((n) => n.pdf && n.pdf.page && Array.isArray(n.pdf.rects) && !n.unmarked);
   const round = (v) => Math.round(v * 10000) / 10000;
 
+  /* 选区碰到的文字块。块按阅读顺序排，两头各二分一次；拖选时每帧都要算，一页几千块逐个判断会卡 */
+  function selectedSpans(range, layer) {
+    const spans = layer.querySelectorAll("span");
+    const first = (from, test) => { let a = from, b = spans.length; while (a < b) { const m = (a + b) >> 1; if (test(spans[m])) b = m; else a = m + 1; } return a; };
+    const start = first(0, (span) => range.comparePoint(span, span.childNodes.length) >= 0);
+    return Array.prototype.slice.call(spans, start, first(start, (span) => range.comparePoint(span, 0) > 0));
+  }
+
   /* 选区在这一页上占的几行：逐个文字块取位置（文字层里块之间的换行不算），同一行相邻的并成一个 */
   PR.pdfSelectionRects = function (range, node) {
     const layer = node.querySelector(".pdf-text-content");
     const pr = node.getBoundingClientRect();
     if (!layer || !pr.width || !pr.height) return [];
     const boxes = [];
-    for (const span of layer.querySelectorAll("span")) {
-      if (!range.intersectsNode(span)) continue;
-      const r = document.createRange();
+    const spans = selectedSpans(range, layer), r = document.createRange();
+    for (const [i, span] of spans.entries()) {
       r.selectNodeContents(span);
-      if (span.contains(range.startContainer)) r.setStart(range.startContainer, range.startOffset);
-      if (span.contains(range.endContainer)) r.setEnd(range.endContainer, range.endOffset);
+      if (i === 0 && span.contains(range.startContainer)) r.setStart(range.startContainer, range.startOffset);
+      if (i === spans.length - 1 && span.contains(range.endContainer)) r.setEnd(range.endContainer, range.endOffset);
       for (const b of r.getClientRects()) if (b.width > .5 && b.height > .5) boxes.push([b.left, b.top, b.right, b.bottom]);
     }
     boxes.sort((a, b) => a[1] - b[1] || a[0] - b[0]);

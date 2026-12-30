@@ -17,6 +17,7 @@ function reader({ mode = "server", chars = [["P", .1, .2, .2, .3], ["D", .2, .2,
     replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
     replaceWith(node) { const parent = this.parentElement; parent.children[parent.children.indexOf(this)] = node; node.parentElement = parent; }
     setAttribute(name, value) { this[name] = value; }
+    remove() { const list = this.parentElement.children; list.splice(list.indexOf(this), 1); }
     querySelector(selector) { for (const node of this.children) { if (selector === "img" ? node.tag === "img" : node.className === selector.slice(1)) return node; const child = node.querySelector(selector); if (child) return child; } return null; }
     getContext() { return { measureText: text => ({ width: text.length * 10 }) }; }
   }
@@ -32,6 +33,7 @@ function reader({ mode = "server", chars = [["P", .1, .2, .2, .3], ["D", .2, .2,
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../../yomiori/web/js/reader/pdf-text.js"), "utf8"), {
     window: { PR }, document, ResizeObserver: Observer, IntersectionObserver: Observer,
     getSelection: () => selected,
+    requestAnimationFrame: callback => { callback(); return 0; },
     fetch: async url => { requests.push(url); return { ok, json: async () => chars }; },
   });
   events.get("rendered")();
@@ -77,6 +79,19 @@ test("selection is preserved offscreen and copy uses character text without layo
   const copied = {};
   r.documentEvents.get("copy")({ clipboardData: { setData: (type, value) => { copied[type] = value; } }, preventDefault: () => { copied.prevented = true; } });
   assert.deepEqual(copied, { "text/plain": "PDF\ntext", prevented: true });
+});
+
+test("a selection is painted as whole lines and cleared with it", async () => {
+  const r = reader(); await r.visible(true);
+  r.PR.pdfSelectionRects = (range, node) => { assert.equal(node, r.root); return [[.1, .2, .5, .05], [.1, .3, .25, .05]]; };
+  r.selection({ isCollapsed: false, rangeCount: 1, getRangeAt: () => ({ intersectsNode: () => true }) });
+  r.documentEvents.get("selectionchange")(); r.documentEvents.get("selectionchange")();
+  const layer = r.root.querySelector(".pdf-selection");
+  assert.deepEqual([...layer.children].map(line => line.style.cssText), ["left:10%;top:20%;width:50%;height:5%", "left:10%;top:30%;width:25%;height:5%"]);
+  assert.equal(r.root.children.length, 2);
+  r.selection({ isCollapsed: true, rangeCount: 1 });
+  r.documentEvents.get("selectionchange")();
+  assert.equal(r.root.querySelector(".pdf-selection"), null);
 });
 
 test("character coordinates retain a line break between separate PDF text lines", async () => {
